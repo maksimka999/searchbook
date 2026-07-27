@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package report.v1;
+
+option go_package = "github.com/task/report-svc/internal/pb;pb";
+
+service ReportService {
+
+  rpc GenerateReport(ReportRequest) returns (stream ReportChunk);
+}
+
+message ReportRequest {
+
+  int64 from_ms = 1;
+
+  int64 to_ms = 2;
+
+  repeated string services = 3;
+
+  int64 bucket_ms = 4;
+}
+
+message ReportChunk {
+  bytes data = 1;
+}

@@ -1,0 +1,14 @@
+{
+  "/api/a": {
+    "target": "http://localhost:3001",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": { "^/api/a": "/api" }
+  },
+  "/api/b": {
+    "target": "http://localhost:3002",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": { "^/api/b": "/api" }
+  }
+}

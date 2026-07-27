@@ -1,0 +1,35 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "importHelpers": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "target": "es2022",
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "lib": ["es2023", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "forceConsistentCasingInFileNames": true,
+    "strict": true,
+    "noImplicitAny": true,
+    "strictNullChecks": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "paths": {
+      "@task/contracts": ["./libs/shared/contracts/src/index.ts"],
+      "@task/mongo": ["./libs/shared/mongo/src/index.ts"],
+      "@task/redis": ["./libs/shared/redis/src/index.ts"],
+      "@task/messaging": ["./libs/shared/messaging/src/index.ts"],
+      "@task/observability": ["./libs/shared/observability/src/index.ts"],
+      "@task/common": ["./libs/shared/common/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

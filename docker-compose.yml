@@ -1,0 +1,149 @@
+name: task
+
+services:
+  mongo:
+    image: mongo:8
+    restart: unless-stopped
+    command: ['--wiredTigerCacheSizeGB', '1']
+    ports:
+      - '127.0.0.1:${MONGO_PORT:-27017}:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    networks: [task]
+
+  redis:
+    image: redis:8
+    restart: unless-stopped
+    command: ['redis-server', '--appendonly', 'yes']
+    ports:
+      - '127.0.0.1:${REDIS_PORT:-6379}:6379'
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 5s
+    networks: [task]
+
+  service-a:
+    build:
+      context: .
+      dockerfile: apps/service-a/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: service-a
+      PORT: 3001
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-task}
+      REDIS_URL: redis://redis:6379
+      SHUTDOWN_DRAIN_MS: ${SHUTDOWN_DRAIN_MS:-0}
+      OPENLIBRARY_BASE_URL: ${OPENLIBRARY_BASE_URL:-https://openlibrary.org}
+      OPENLIBRARY_USER_AGENT: ${OPENLIBRARY_USER_AGENT:-task-assignment/1.0 (contact@example.com)}
+      INGEST_DATA_DIR: /data/ingest
+      INGEST_MAX_UPLOAD_MB: ${INGEST_MAX_UPLOAD_MB:-200}
+    ports:
+      - '${SERVICE_A_PORT:-3001}:3001'
+    volumes:
+      - ingest-data:/data/ingest
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [task]
+
+  service-b:
+    build:
+      context: .
+      dockerfile: apps/service-b/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      SERVICE_NAME: service-b
+      PORT: 3002
+      MONGO_URI: mongodb://mongo:27017
+      MONGO_DB: ${MONGO_DB:-task}
+      REDIS_URL: redis://redis:6379
+      SHUTDOWN_DRAIN_MS: ${SHUTDOWN_DRAIN_MS:-0}
+      REPORT_GRPC_URL: report-svc:50051
+      REPORT_GRPC_TIMEOUT_MS: ${REPORT_GRPC_TIMEOUT_MS:-30000}
+    ports:
+      - '${SERVICE_B_PORT:-3002}:3002'
+    depends_on:
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+      report-svc: { condition: service_started }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3002/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks: [task]
+
+  report-svc:
+    build:
+      context: apps/report-svc
+    restart: unless-stopped
+    environment:
+      SERVICE_NAME: report-svc
+      GRPC_PORT: 50051
+      REDIS_URL: redis://redis:6379
+    ports:
+      - '127.0.0.1:${REPORT_GRPC_PORT:-50051}:50051'
+    depends_on:
+      redis: { condition: service_healthy }
+    networks: [task]
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    depends_on:
+      service-a: { condition: service_healthy }
+      service-b: { condition: service_healthy }
+    healthcheck:
+      test: ['CMD', 'wget', '-qO-', 'http://127.0.0.1:8080/index.html']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks: [task]
+
+volumes:
+  mongo-data:
+  redis-data:
+  ingest-data:
+
+networks:
+  task:
+    driver: bridge

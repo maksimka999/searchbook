@@ -1,0 +1,44 @@
+{
+  "name": "report-svc",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "projectType": "application",
+  "sourceRoot": "apps/report-svc",
+  "tags": ["scope:report-svc", "type:app"],
+  "targets": {
+    "build": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{projectRoot}/**/*.go", "{projectRoot}/go.mod", "{projectRoot}/go.sum"],
+      "outputs": ["{projectRoot}/bin"],
+      "options": {
+        "command": "make build",
+        "cwd": "apps/report-svc"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{projectRoot}/**/*.go", "{projectRoot}/go.mod", "{projectRoot}/go.sum"],
+      "options": {
+        "command": "make test",
+        "cwd": "apps/report-svc"
+      }
+    },
+    "lint": {
+      "executor": "nx:run-commands",
+      "cache": true,
+      "inputs": ["{projectRoot}/**/*.go", "{projectRoot}/go.mod", "{projectRoot}/go.sum"],
+      "options": {
+        "command": "make lint",
+        "cwd": "apps/report-svc"
+      }
+    },
+    "proto": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "make proto",
+        "cwd": "apps/report-svc"
+      }
+    }
+  }
+}

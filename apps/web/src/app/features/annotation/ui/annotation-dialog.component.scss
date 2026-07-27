@@ -1,0 +1,63 @@
+.dialog {
+  width: min(92vw, 520px);
+  max-height: 90vh;
+  background: var(--surface-1);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+}
+
+header {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  h2 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .close {
+    flex: none;
+    border: 0;
+    background: transparent;
+    color: var(--text-dim);
+    font-size: 16px;
+    cursor: pointer;
+    padding: 6px;
+    border-radius: 8px;
+  }
+  .close:hover {
+    background: var(--surface-3);
+    color: var(--text);
+  }
+}
+
+app-canvas-editor {
+  display: block;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.hint {
+  flex: none;
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-dim);
+  min-height: 2.4em;
+}
